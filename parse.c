@@ -1,10 +1,13 @@
 #include "sabershell.h"
 
-char** buf_parse(char* buf)
+// 最大parse数量64 (63 + NULL)
+#define MAX_TOKEN_SIZE 64
+
+char **buf_parse(char *buf)
 {
     // malloc失败返回NULL 
     size_t buf_token = MAX_TOKEN_SIZE;
-    char** tokens = malloc(buf_token * sizeof(char*));
+    char **tokens = malloc(buf_token * sizeof(char*));
     size_t position = 0;
 
     // 检查tokens 初始化tokens
@@ -69,7 +72,7 @@ char** buf_parse(char* buf)
 
 
 // 释放指针数组或数组
-void free_tokens(char** tokens)
+void free_tokens(char **tokens)
 {
     if (!tokens) return;
     for (size_t i = 0; tokens[i]; i++) free(tokens[i]);

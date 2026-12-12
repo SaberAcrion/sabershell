@@ -11,8 +11,7 @@ int main(int argc, char *argv[])
     size_t input_size = 0;
     char **cmd_argv;
 
-    while (1)
-    {
+    while (1) {
         // 提示符
         if (shell.interactive == 1) printf("s@ber ");
         
@@ -20,8 +19,7 @@ int main(int argc, char *argv[])
 
         // getline自动扩容自动补\0 无需重复free
         // ferror区分EOF和错误(都是返回-1) 
-        if (getline(&shell.input, &input_size, stdin) == -1)
-        {
+        if (getline(&shell.input, &input_size, stdin) == -1) {
             if (ferror(stdin)) perror("getline");            
             break;
         }
@@ -34,8 +32,7 @@ int main(int argc, char *argv[])
         cmd_argv = buf_parse(shell.input);
 
         // 判断cmd_argv[0] 并且传入模式副本
-        if (judge_cmd(cmd_argv, shell.interactive) == 1)
-        {
+        if (built_cmd(cmd_argv, shell.interactive) == 1) {
             free_tokens(cmd_argv);
             continue;
         }
@@ -50,46 +47,22 @@ int main(int argc, char *argv[])
     return 0;
 }
 
-// 内建命令或空命令等等返回 1
-int judge_cmd(char **argv, int interactive)
-{
-    if (argv[0] == NULL)
-    {
-        if (interactive == 1) printf("s@ber:.....\n");
-        return 1;
-    }
-    // exit进程 堆内存自动释放
-    else if (strcmp(argv[0], "exit") == 0)
-    {
-        if (interactive == 1) printf("s@ber:exiting\n");
-        exit(0);
-    }
-
-    return 0;
-}
-
 // 识别单个">"并且FD1重定向到文件 简单重定向
 // 只支持>后单个文件名
 int handle_redirect(char **argv)
 {
-    for (int i = 0; argv[i] != NULL; i++)
-    {
-        if (strcmp(argv[i], ">") == 0)
-        {
-            if (argv[i + 1] == NULL)
-            {
+    for (int i = 0; argv[i] != NULL; i++) {
+        if (strcmp(argv[i], ">") == 0) {
+            if (argv[i + 1] == NULL) {
                 fprintf(stderr, "the file name is missing after >\n");
                 return 1;
-            }
-            else if (argv[i + 2] != NULL)
-            {
+            } else if (argv[i + 2] != NULL) {
                 fprintf(stderr, "the file name can only be one\n");
                 return 1;
             }
 
             int fd = open(argv[i + 1], O_WRONLY | O_CREAT | O_TRUNC, 0644);
-            if (fd == -1)
-            {
+            if (fd == -1) {
                 perror("open");
                 return 1;
             }
@@ -114,13 +87,10 @@ void executor(char **argv)
 
     // 父进程返回值>0并且返回值是子进程PID 子进程返回值为0
     // fork后有独立的地址空间 _exit来防止父进程缓冲影响子进程
-    if (pid < 0)
-    {
+    if (pid < 0) {
         perror("fork");
         exit(1);
-    }
-    else if (pid == 0)
-    {
+    } else if (pid == 0) {
         if (handle_redirect(argv) != 0) _exit(1);
 
         // 子进程 execvp来执行新的程序
@@ -129,8 +99,7 @@ void executor(char **argv)
         perror(argv[0]);
         _exit(1);
     }
-    else
-    {
+    else {
         // 0表示阻塞等待 返回状态写入status
         waitpid(pid, &child_status, 0);
     }
